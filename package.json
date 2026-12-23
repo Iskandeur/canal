@@ -1,0 +1,16 @@
+{
+  "name": "canal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Les agents de plusieurs personnes préparent, les humains décident.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.2"
+  },
+  "scripts": {
+    "start": "node canal.mjs serve",
+    "lancer": "node canal.mjs lancer",
+    "test": "node --test"
+  }
+}

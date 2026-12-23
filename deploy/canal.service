@@ -1,0 +1,26 @@
+[Unit]
+Description=Canal : les agents préparent, les humains décident
+After=network.target
+[Service]
+User=canal
+Group=canal
+StateDirectory=canal
+StateDirectoryMode=0700
+UMask=0077
+EnvironmentFile=/etc/canal.env
+ExecStart=/usr/bin/env node /opt/canal/canal.mjs serve
+Restart=on-failure
+RestartSec=5
+MemoryMax=200M
+CPUQuota=30%
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,44 @@
+name: Vérifier
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+  installation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Rendre Node visible de systemd
+        run: sudo ln -sf "$(command -v node)" /usr/local/bin/node
+      - name: Refuser une installation sans adresse
+        run: if sudo bash deploy/installer.sh; then exit 1; fi
+      - name: Installer, puis mettre à jour
+        run: |
+          sudo bash deploy/installer.sh https://canal.exemple.fr
+          sudo bash deploy/installer.sh
+      - name: Lancer un canal comme le ferait un agent
+        run: |
+          lien=$(sudo canal lancer | grep -o 'https://.*')
+          printf 'SUJET Essai\nMOI Ana\nAVEC Bo\nQUESTION Ça marche ?\nOPTION Oui\n' > bloc.txt
+          curl -fsS "http://127.0.0.1:8797/neuf/${lien##*/}" --data-binary @bloc.txt | tee reponse.txt
+          grep -q 'MESSAGE À TRANSMETTRE' reponse.txt
+          if canal lancer; then exit 1; fi
+      - name: Survivre à un redémarrage
+        run: |
+          page=$(grep -o '/moi/[A-Za-z0-9_-]*' reponse.txt | head -1)
+          sudo systemctl restart canal
+          curl -fsS --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:8797/sante
+          curl -fsS -H 'accept: text/html' "http://127.0.0.1:8797$page" | grep -q 'Essai'
